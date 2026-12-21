@@ -3,6 +3,8 @@
 import { useState } from "react";
 import type { Lead } from "../types";
 
+const [statusFilter, setStatusFilter] = useState<Lead["status"] | "all">("all");
+
 export default function HomePage() {
   const [query, setQuery] = useState("");
   const leads: Lead[] = [
@@ -21,10 +23,13 @@ export default function HomePage() {
 
   const filteredLeads = leads.filter((lead) => {
     const searchText = query.toLowerCase();
-    return (
+    const matchesQuery =
       lead.name.toLowerCase().includes(searchText) ||
-      lead.email.toLowerCase().includes(searchText)
-    );
+      lead.email.toLowerCase().includes(searchText);
+    const matchesStatus =
+      statusFilter === "all" || lead.status === statusFilter;
+
+    return matchesQuery && matchesStatus;
   });
 
   return (
@@ -35,6 +40,17 @@ export default function HomePage() {
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search leads by name or email"
       />
+      <select
+        value={statusFilter}
+        onChange={(e) =>
+          setStatusFilter(e.target.value as Lead["status"] | "all")
+        }
+      >
+        <option value="all">All</option>
+        <option value="new">New</option>
+        <option value="contacted">Contacted</option>
+        <option value="lost">Lost</option>
+      </select>
       <ul>
         {filteredLeads.map((lead) => (
           <li key={lead.email}>
