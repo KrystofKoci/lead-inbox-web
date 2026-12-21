@@ -3,10 +3,12 @@
 import { useState } from "react";
 import type { Lead } from "../types";
 
-const [statusFilter, setStatusFilter] = useState<Lead["status"] | "all">("all");
-
 export default function HomePage() {
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<Lead["status"] | "all">(
+    "all",
+  );
+
   const leads: Lead[] = [
     {
       name: "Jana Novakova",
