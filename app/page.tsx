@@ -1,4 +1,3 @@
-
 export type Lead = {
   name: string;
   email: string;
@@ -7,8 +6,17 @@ export type Lead = {
 };
 export default function HomePage() {
   const leads: Lead[] = [
-    { name: "Jana Novakova", email: "jana.novakova@example.com", status: "new" },
-    { name: "Peter Dvorak", email: "peter.dvorak@example.com", status: "contacted" },
+    {
+      name: "Jana Novakova",
+      email: "jana.novakova@example.com",
+      status: "new",
+    },
+    {
+      name: "Peter Dvorak",
+      email: "peter.dvorak@example.com",
+      status: "contacted",
+    },
+    { name: "Eva Mala", email: "eva@example.com", status: "new" },
   ];
 
   return (
