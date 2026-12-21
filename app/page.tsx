@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Lead } from "../types";
+import { filterLeads } from "../leadUtils";
 
 export default function HomePage() {
   const [query, setQuery] = useState("");
@@ -23,16 +24,11 @@ export default function HomePage() {
     { name: "Eva Mala", email: "eva@example.com", status: "new" },
   ];
 
-  const filteredLeads = leads.filter((lead) => {
-    const searchText = query.toLowerCase();
-    const matchesQuery =
-      lead.name.toLowerCase().includes(searchText) ||
-      lead.email.toLowerCase().includes(searchText);
-    const matchesStatus =
-      statusFilter === "all" || lead.status === statusFilter;
-
-    return matchesQuery && matchesStatus;
-  });
+  const filteredLeads = filterLeads(
+    leads,
+    query,
+    statusFilter === "all" ? undefined : statusFilter,
+  );
 
   return (
     <div>
