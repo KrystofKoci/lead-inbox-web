@@ -1,6 +1,8 @@
 import LeadList from "./LeadList";
 import { getLeads } from "../lib/leads";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const leads = await getLeads();
 
