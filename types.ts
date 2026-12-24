@@ -4,4 +4,3 @@ export type Lead = {
   status: "new" | "contacted" | "lost";
   phone?: string;
 };
-

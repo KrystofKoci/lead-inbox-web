@@ -45,4 +45,3 @@ export async function addLead(
   }
   return { data, error: null };
 }
-
