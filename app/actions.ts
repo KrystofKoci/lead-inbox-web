@@ -26,5 +26,5 @@ export async function addLeadAction(
   }
 
   revalidatePath("/");
-  return { error: null };
+  return { error: null, success: true };
 }

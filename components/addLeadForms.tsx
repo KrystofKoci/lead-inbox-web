@@ -9,16 +9,17 @@ export default function AddLeadForm() {
 
   useEffect(() => {
     if (state?.success) formRef.current?.reset();
-  });
+  }, [state]);
 
   return (
-    <form action={formAction}>
+    <form ref={formRef} action={formAction}>
       <input type="text" name="name" placeholder="Name" required />
-      <input type="email" name="email" placeholder=" E-mail" required />
+      <input type="email" name="email" placeholder="E-mail" required />
       <input type="text" name="phone" placeholder="Phone number" />
       <button type="submit" disabled={pending}>
         {pending ? "Adding..." : "Add lead"}
       </button>
+      {state?.success && <span> Lead added</span>}
       {state?.error && <p>{state.error}</p>}
     </form>
   );
