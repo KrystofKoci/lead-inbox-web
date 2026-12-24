@@ -36,7 +36,7 @@ export default function LeadList({ leads }: { leads: Lead[] }) {
       <ul>
         {filteredLeads.map((lead) => (
           <li key={lead.email}>
-            {lead.name} - {lead.email} - {lead.status}
+            {lead.name} - {lead.email} - {lead.status} - {lead.phone}
           </li>
         ))}
       </ul>
