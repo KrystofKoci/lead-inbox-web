@@ -1,7 +1,10 @@
 import { supabase } from "./supabase";
 import { Lead } from "../types";
 
-export async function getLeads(): Promise<Lead[]> {
+export async function getLeads(): Promise<{
+  leads: Lead[];
+  error: string | null;
+}> {
   const { data, error } = await supabase.from("leads").select("*");
 
   if (error) {
@@ -12,8 +15,8 @@ export async function getLeads(): Promise<Lead[]> {
       error.details,
       error.hint,
     );
-    return [];
+    return { leads: [], error: error.message };
   }
 
-  return data as Lead[];
+  return { leads: data as Lead[], error: null };
 }
