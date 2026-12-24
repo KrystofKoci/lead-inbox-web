@@ -1,10 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { addLeadAction } from "../app/actions";
 
 export default function AddLeadForm() {
   const [state, formAction, pending] = useActionState(addLeadAction, null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (state?.success) formRef.current?.reset();
+  });
 
   return (
     <form action={formAction}>

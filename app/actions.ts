@@ -12,7 +12,7 @@ export async function addLeadAction(
   const phone = String(formData.get("phone") ?? "").trim();
 
   if (!name || !email) {
-    return { error: "Name and email are required." };
+    return { error: "Name and email are required.", success: false };
   }
 
   const { error } = await addLead({
