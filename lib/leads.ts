@@ -15,7 +15,7 @@ export async function getLeads(): Promise<{
       error.details,
       error.hint,
     );
-    return { leads: [], error: error.message };
+    return { leads: [], error: "Leads could not be loaded." };
   }
 
   return { leads: data as Lead[], error: null };
