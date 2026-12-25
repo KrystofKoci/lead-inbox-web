@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 import { Lead } from "../types";
 import { supabaseAdmin } from "./supabase-admin";
+import { StartupSnapshot } from "v8";
 
 export async function getLeads(): Promise<{
   leads: Lead[];
@@ -25,7 +26,7 @@ export async function getLeads(): Promise<{
 const LEADS_TABLE = "leads";
 
 export async function addLead(
-  lead: Omit<Lead, "status">,
+  lead: Omit<Lead, "id" | "status">,
 ): Promise<{ data: Lead | null; error: string | null }> {
   const { data, error } = await supabaseAdmin
     .from(LEADS_TABLE)
@@ -44,4 +45,27 @@ export async function addLead(
     return { data: null, error: "Lead could not be inserted." };
   }
   return { data, error: null };
+}
+
+export async function updateLeadStatus(
+  id: number,
+  status: Lead["status"],
+): Promise<{ error: string | null }> {
+  const { error } = await supabaseAdmin
+    .from(LEADS_TABLE)
+    .update({ status })
+    .eq("id", id);
+
+  if (error) {
+    console.error(
+      "Error updating lead status:",
+      error.message,
+      error.code,
+      error.details,
+      error.hint,
+    );
+    return { error: "Lead status could not be updated." };
+  }
+
+  return { error: null };
 }
