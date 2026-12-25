@@ -113,3 +113,23 @@ export async function updateLead(
 
   return { error: null };
 }
+
+export async function deleteLead(
+  id: number,
+): Promise<{ error: string | null }> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.from(LEADS_TABLE).delete().eq("id", id);
+
+  if (error) {
+    console.error(
+      "Error deleting lead:",
+      error.message,
+      error.code,
+      error.details,
+      error.hint,
+    );
+    return { error: "Lead could not be deleted." };
+  }
+
+  return { error: null };
+}

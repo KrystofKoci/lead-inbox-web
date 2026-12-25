@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import type { Lead } from "../types";
 import { filterLeads } from "../leadUtils";
-import { updateStatusAction } from "./actions";
+import { updateStatusAction, deleteLeadAction } from "./actions";
 import EditLeadForm from "../components/editLeadForm";
 
 const STATUS_ORDER: Record<Lead["status"], number> = {
@@ -75,7 +75,19 @@ export default function LeadList({ leads }: { leads: Lead[] }) {
                 </form>{" "}
                 <button type="button" onClick={() => setEditingId(lead.id)}>
                   Edit
-                </button>
+                </button>{" "}
+                <form
+                  action={deleteLeadAction}
+                  style={{ display: "inline" }}
+                  onSubmit={(e) => {
+                    if (!window.confirm("Opravdu smazat tento lead?")) {
+                      e.preventDefault();
+                    }
+                  }}
+                >
+                  <input type="hidden" name="id" value={lead.id} />
+                  <button type="submit">Delete</button>
+                </form>
               </>
             )}
           </li>

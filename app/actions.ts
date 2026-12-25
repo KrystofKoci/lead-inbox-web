@@ -1,7 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { addLead, updateLead, updateLeadStatus } from "../lib/leads";
+import {
+  addLead,
+  deleteLead,
+  updateLead,
+  updateLeadStatus,
+} from "../lib/leads";
 import type { Lead } from "../types";
 
 type ActionState = { error: string | null; success: boolean } | null;
@@ -79,6 +84,22 @@ export async function updateStatusAction(formData: FormData) {
   }
 
   const { error } = await updateLeadStatus(id, status as Lead["status"]);
+
+  if (error) {
+    return;
+  }
+
+  revalidatePath("/");
+}
+
+export async function deleteLeadAction(formData: FormData) {
+  const id = Number(formData.get("id"));
+
+  if (!Number.isInteger(id)) {
+    return;
+  }
+
+  const { error } = await deleteLead(id);
 
   if (error) {
     return;
