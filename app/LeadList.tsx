@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { Lead } from "../types";
 import { filterLeads } from "../leadUtils";
 import { updateStatusAction } from "./actions";
+import EditLeadForm from "../components/editLeadForm";
 
 const STATUS_ORDER: Record<Lead["status"], number> = {
   new: 0,
@@ -16,9 +17,13 @@ export default function LeadList({ leads }: { leads: Lead[] }) {
   const [statusFilter, setStatusFilter] = useState<Lead["status"] | "all">(
     "all",
   );
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const stopEditing = useCallback(() => setEditingId(null), []);
+
   const sortedLeads = [...leads].sort(
     (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status],
   );
+
   const filteredLeads = filterLeads(
     sortedLeads,
     query,
@@ -46,24 +51,33 @@ export default function LeadList({ leads }: { leads: Lead[] }) {
       <ul>
         {filteredLeads.map((lead) => (
           <li key={lead.id}>
-            {lead.name} - {lead.email}
-            {lead.phone && ` - ${lead.phone}`} -{" "}
-            <form
-              key={`${lead.id}-${lead.status}`}
-              action={updateStatusAction}
-              style={{ display: "inline" }}
-            >
-              <input type="hidden" name="id" value={lead.id} />
-              <select
-                name="status"
-                defaultValue={lead.status}
-                onChange={(e) => e.currentTarget.form?.requestSubmit()}
-              >
-                <option value="new">new</option>
-                <option value="contacted">contacted</option>
-                <option value="lost">lost</option>
-              </select>
-            </form>
+            {editingId === lead.id ? (
+              <EditLeadForm lead={lead} onDone={stopEditing} />
+            ) : (
+              <>
+                {lead.name} - {lead.email}
+                {lead.phone && ` - ${lead.phone}`} -{" "}
+                <form
+                  key={`${lead.id}-${lead.status}`}
+                  action={updateStatusAction}
+                  style={{ display: "inline" }}
+                >
+                  <input type="hidden" name="id" value={lead.id} />
+                  <select
+                    name="status"
+                    defaultValue={lead.status}
+                    onChange={(e) => e.currentTarget.form?.requestSubmit()}
+                  >
+                    <option value="new">new</option>
+                    <option value="contacted">contacted</option>
+                    <option value="lost">lost</option>
+                  </select>
+                </form>{" "}
+                <button type="button" onClick={() => setEditingId(lead.id)}>
+                  Edit
+                </button>
+              </>
+            )}
           </li>
         ))}
       </ul>

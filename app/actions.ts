@@ -1,10 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { addLead, updateLeadStatus } from "../lib/leads";
+import { addLead, updateLead, updateLeadStatus } from "../lib/leads";
 import type { Lead } from "../types";
 
 type ActionState = { error: string | null; success: boolean } | null;
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function addLeadAction(
@@ -19,13 +20,45 @@ export async function addLeadAction(
     return { error: "Name and email are required.", success: false };
   }
 
+  if (!EMAIL_PATTERN.test(email)) {
+    return { error: "Enter a valid email address.", success: false };
+  }
+
   const { error } = await addLead({ name, email, phone: phone || undefined });
 
   if (error) {
     return { error, success: false };
   }
+
+  revalidatePath("/");
+  return { error: null, success: true };
+}
+
+export async function updateLeadAction(
+  _prevState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const id = Number(formData.get("id"));
+  const name = String(formData.get("name") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim();
+  const phone = String(formData.get("phone") ?? "").trim();
+
+  if (!Number.isInteger(id)) {
+    return { error: "Invalid lead.", success: false };
+  }
+
+  if (!name || !email) {
+    return { error: "Name and email are required.", success: false };
+  }
+
   if (!EMAIL_PATTERN.test(email)) {
     return { error: "Enter a valid email address.", success: false };
+  }
+
+  const { error } = await updateLead(id, { name, email, phone: phone || null });
+
+  if (error) {
+    return { error, success: false };
   }
 
   revalidatePath("/");

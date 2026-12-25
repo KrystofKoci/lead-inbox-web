@@ -87,3 +87,29 @@ export async function updateLeadStatus(
 
   return { error: null };
 }
+
+export async function updateLead(
+  id: number,
+  lead: { name: string; email: string; phone: string | null },
+): Promise<{ error: string | null }> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.from(LEADS_TABLE).update(lead).eq("id", id);
+
+  if (error) {
+    console.error(
+      "Error updating lead:",
+      error.message,
+      error.code,
+      error.details,
+      error.hint,
+    );
+
+    if (error.code === "23505") {
+      return { error: "A lead with this email already exists." };
+    }
+
+    return { error: "Lead could not be updated." };
+  }
+
+  return { error: null };
+}
