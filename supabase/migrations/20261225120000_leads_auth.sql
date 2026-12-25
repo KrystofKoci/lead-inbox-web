@@ -45,3 +45,76 @@ CREATE POLICY "users update own leads" ON public.leads
   FOR UPDATE TO authenticated
   USING (auth.uid() = user_id)
   WITH CHECK (auth.uid() = user_id);
+
+  CREATE TABLE IF NOT EXISTS public.lead_notes (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  lead_id bigint NOT NULL REFERENCES public.leads(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES auth.users(id) DEFAULT auth.uid(),
+  body text NOT NULL CHECK (length(trim(body)) > 0),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.lead_status_history (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  lead_id bigint NOT NULL REFERENCES public.leads(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES auth.users(id) DEFAULT auth.uid(),
+  old_status text NOT NULL,
+  new_status text NOT NULL,
+  changed_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.lead_notes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.lead_status_history ENABLE ROW LEVEL SECURITY;
+
+GRANT SELECT, INSERT, DELETE ON public.lead_notes TO authenticated;
+GRANT SELECT, INSERT ON public.lead_status_history TO authenticated;
+GRANT ALL ON public.lead_notes, public.lead_status_history TO service_role;
+
+DROP POLICY IF EXISTS "users read own notes" ON public.lead_notes;
+CREATE POLICY "users read own notes" ON public.lead_notes
+  FOR SELECT TO authenticated
+  USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "users insert notes on own leads" ON public.lead_notes;
+CREATE POLICY "users insert notes on own leads" ON public.lead_notes
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    auth.uid() = user_id
+    AND EXISTS (
+      SELECT 1 FROM public.leads l
+      WHERE l.id = lead_id AND l.user_id = auth.uid()
+    )
+  );
+
+DROP POLICY IF EXISTS "users delete own notes" ON public.lead_notes;
+CREATE POLICY "users delete own notes" ON public.lead_notes
+  FOR DELETE TO authenticated
+  USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "users read own history" ON public.lead_status_history;
+CREATE POLICY "users read own history" ON public.lead_status_history
+  FOR SELECT TO authenticated
+  USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "users insert own history" ON public.lead_status_history;
+CREATE POLICY "users insert own history" ON public.lead_status_history
+  FOR INSERT TO authenticated
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE OR REPLACE FUNCTION public.log_lead_status_change()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF NEW.status IS DISTINCT FROM OLD.status THEN
+    INSERT INTO public.lead_status_history (lead_id, user_id, old_status, new_status)
+    VALUES (NEW.id, NEW.user_id, OLD.status, NEW.status);
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS leads_status_history ON public.leads;
+CREATE TRIGGER leads_status_history
+  AFTER UPDATE ON public.leads
+  FOR EACH ROW EXECUTE FUNCTION public.log_lead_status_change();

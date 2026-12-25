@@ -133,3 +133,94 @@ export async function deleteLead(
 
   return { error: null };
 }
+
+export async function getLead(
+  id: number,
+): Promise<{ lead: Lead | null; error: string | null }> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from(LEADS_TABLE)
+    .select("id, name, email, phone, status")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    console.error(
+      "Error fetching lead:",
+      error.message,
+      error.code,
+      error.details,
+      error.hint,
+    );
+    return { lead: null, error: "Lead could not be loaded." };
+  }
+
+  return { lead: data as Lead | null, error: null };
+}
+
+export async function getNotes(leadId: number) {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("lead_notes")
+    .select("id, body, created_at")
+    .eq("lead_id", leadId)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(
+      "Error fetching notes:",
+      error.message,
+      error.code,
+      error.details,
+      error.hint,
+    );
+    return { notes: [], error: "Notes could not be loaded." };
+  }
+
+  return { notes: data, error: null };
+}
+
+export async function addNote(
+  leadId: number,
+  body: string,
+): Promise<{ error: string | null }> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase
+    .from("lead_notes")
+    .insert({ lead_id: leadId, body });
+
+  if (error) {
+    console.error(
+      "Error inserting note:",
+      error.message,
+      error.code,
+      error.details,
+      error.hint,
+    );
+    return { error: "Note could not be saved." };
+  }
+
+  return { error: null };
+}
+
+export async function getStatusHistory(leadId: number) {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("lead_status_history")
+    .select("id, old_status, new_status, changed_at")
+    .eq("lead_id", leadId)
+    .order("changed_at", { ascending: false });
+
+  if (error) {
+    console.error(
+      "Error fetching status history:",
+      error.message,
+      error.code,
+      error.details,
+      error.hint,
+    );
+    return { history: [], error: "Status history could not be loaded." };
+  }
+
+  return { history: data, error: null };
+}

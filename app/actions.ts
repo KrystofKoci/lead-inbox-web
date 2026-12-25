@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import {
   addLead,
+  addNote,
   deleteLead,
   updateLead,
   updateLeadStatus,
@@ -106,4 +107,21 @@ export async function deleteLeadAction(formData: FormData) {
   }
 
   revalidatePath("/");
+}
+
+export async function addNoteAction(formData: FormData) {
+  const leadId = Number(formData.get("leadId"));
+  const body = String(formData.get("body") ?? "").trim();
+
+  if (!Number.isInteger(leadId) || !body) {
+    return;
+  }
+
+  const { error } = await addNote(leadId, body);
+
+  if (error) {
+    return;
+  }
+
+  revalidatePath(`/leads/${leadId}`);
 }

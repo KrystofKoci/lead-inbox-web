@@ -5,6 +5,7 @@ import type { Lead } from "../types";
 import { filterLeads } from "../leadUtils";
 import { updateStatusAction, deleteLeadAction } from "./actions";
 import EditLeadForm from "../components/editLeadForm";
+import Link from "next/link";
 
 const STATUS_ORDER: Record<Lead["status"], number> = {
   new: 0,
@@ -55,7 +56,8 @@ export default function LeadList({ leads }: { leads: Lead[] }) {
               <EditLeadForm lead={lead} onDone={stopEditing} />
             ) : (
               <>
-                {lead.name} - {lead.email}
+                <Link href={`/leads/${lead.id}`}>{lead.name}</Link> -{" "}
+                {lead.email}
                 {lead.phone && ` - ${lead.phone}`} -{" "}
                 <form
                   key={`${lead.id}-${lead.status}`}
