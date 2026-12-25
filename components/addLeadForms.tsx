@@ -1,21 +1,49 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { addLeadAction } from "../app/actions";
 
 export default function AddLeadForm() {
   const [state, formAction, pending] = useActionState(addLeadAction, null);
-  const formRef = useRef<HTMLFormElement>(null);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
 
   useEffect(() => {
-    if (state?.success) formRef.current?.reset();
+    if (state?.success) {
+      setName("");
+      setEmail("");
+      setPhone("");
+    }
   }, [state]);
 
   return (
-    <form ref={formRef} action={formAction}>
-      <input type="text" name="name" placeholder="Name" required />
-      <input type="email" name="email" placeholder="E-mail" required />
-      <input type="text" name="phone" placeholder="Phone number" />
+    <form action={formAction}>
+      <input
+        type="text"
+        name="name"
+        placeholder="Name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        required
+      />
+      <input
+        type="email"
+        name="email"
+        placeholder="E-mail"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        pattern="[^ @]+@[^ @]+\.[^ @]+"
+        title="Enter a valid email address."
+        required
+      />
+      <input
+        type="text"
+        name="phone"
+        placeholder="Phone number"
+        value={phone}
+        onChange={(e) => setPhone(e.target.value)}
+      />
       <button type="submit" disabled={pending}>
         {pending ? "Adding..." : "Add lead"}
       </button>

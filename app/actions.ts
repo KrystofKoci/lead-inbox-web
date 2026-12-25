@@ -5,6 +5,7 @@ import { addLead, updateLeadStatus } from "../lib/leads";
 import type { Lead } from "../types";
 
 type ActionState = { error: string | null; success: boolean } | null;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function addLeadAction(
   _prevState: ActionState,
@@ -22,6 +23,9 @@ export async function addLeadAction(
 
   if (error) {
     return { error, success: false };
+  }
+  if (!EMAIL_PATTERN.test(email)) {
+    return { error: "Enter a valid email address.", success: false };
   }
 
   revalidatePath("/");
