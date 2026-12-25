@@ -1,13 +1,17 @@
-import { supabase } from "./supabase";
+import { createSupabaseServerClient } from "./supabase-server";
 import { Lead } from "../types";
-import { supabaseAdmin } from "./supabase-admin";
-import { StartupSnapshot } from "v8";
+
+const LEADS_TABLE = "leads";
 
 export async function getLeads(): Promise<{
   leads: Lead[];
   error: string | null;
 }> {
-  const { data, error } = await supabase.from("leads").select("*");
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from(LEADS_TABLE)
+    .select("id, name, email, phone, status")
+    .order("id");
 
   if (error) {
     console.error(
@@ -23,14 +27,21 @@ export async function getLeads(): Promise<{
   return { leads: data as Lead[], error: null };
 }
 
-const LEADS_TABLE = "leads";
-
 export async function addLead(
   lead: Omit<Lead, "id" | "status">,
 ): Promise<{ data: Lead | null; error: string | null }> {
-  const { data, error } = await supabaseAdmin
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { data: null, error: "You must be signed in." };
+  }
+
+  const { data, error } = await supabase
     .from(LEADS_TABLE)
-    .insert(lead)
+    .insert({ ...lead, user_id: user.id })
     .select("name, email, phone, id, status")
     .single();
 
@@ -42,8 +53,14 @@ export async function addLead(
       error.details,
       error.hint,
     );
+
+    if (error.code === "23505") {
+      return { data: null, error: "A lead with this email already exists." };
+    }
+
     return { data: null, error: "Lead could not be inserted." };
   }
+
   return { data, error: null };
 }
 
@@ -51,7 +68,8 @@ export async function updateLeadStatus(
   id: number,
   status: Lead["status"],
 ): Promise<{ error: string | null }> {
-  const { error } = await supabaseAdmin
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase
     .from(LEADS_TABLE)
     .update({ status })
     .eq("id", id);
