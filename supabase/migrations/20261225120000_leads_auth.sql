@@ -118,3 +118,41 @@ DROP TRIGGER IF EXISTS leads_status_history ON public.leads;
 CREATE TRIGGER leads_status_history
   AFTER UPDATE ON public.leads
   FOR EACH ROW EXECUTE FUNCTION public.log_lead_status_change();
+
+  CREATE TABLE IF NOT EXISTS public.lead_scores (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  lead_id bigint NOT NULL REFERENCES public.leads(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES auth.users(id) DEFAULT auth.uid(),
+  ai_score smallint NOT NULL CHECK (ai_score BETWEEN 1 AND 10),
+  ai_reason text NOT NULL,
+  model text NOT NULL,
+  human_score smallint CHECK (human_score BETWEEN 1 AND 10),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.lead_scores ENABLE ROW LEVEL SECURITY;
+
+GRANT SELECT, INSERT, UPDATE ON public.lead_scores TO authenticated;
+GRANT ALL ON public.lead_scores TO service_role;
+
+DROP POLICY IF EXISTS "users read own scores" ON public.lead_scores;
+CREATE POLICY "users read own scores" ON public.lead_scores
+  FOR SELECT TO authenticated
+  USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "users insert scores on own leads" ON public.lead_scores;
+CREATE POLICY "users insert scores on own leads" ON public.lead_scores
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    auth.uid() = user_id
+    AND EXISTS (
+      SELECT 1 FROM public.leads l
+      WHERE l.id = lead_id AND l.user_id = auth.uid()
+    )
+  );
+
+DROP POLICY IF EXISTS "users update own scores" ON public.lead_scores;
+CREATE POLICY "users update own scores" ON public.lead_scores
+  FOR UPDATE TO authenticated
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
