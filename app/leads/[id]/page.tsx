@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLead, getNotes, getStatusHistory } from "../../../lib/leads";
-import { addNoteAction } from "../../actions";
+import { getLatestScore } from "../../../lib/leads";
+import { addNoteAction, scoreLeadAction } from "../../actions";
 
 export default async function LeadDetailPage({
   params,
@@ -27,6 +28,7 @@ export default async function LeadDetailPage({
 
   const { notes } = await getNotes(leadId);
   const { history } = await getStatusHistory(leadId);
+  const { score } = await getLatestScore(leadId);
 
   return (
     <div>
@@ -39,6 +41,19 @@ export default async function LeadDetailPage({
         {lead.email}
         {lead.phone && ` - ${lead.phone}`} - {lead.status}
       </p>
+
+      <h2>AI score</h2>
+      {score ? (
+        <p>
+          {score.ai_score}/10 - {score.ai_reason}
+        </p>
+      ) : (
+        <p>Not scored yet.</p>
+      )}
+      <form action={scoreLeadAction}>
+        <input type="hidden" name="leadId" value={lead.id} />
+        <button type="submit">Score lead</button>
+      </form>
 
       <h2>Notes</h2>
       <form action={addNoteAction}>

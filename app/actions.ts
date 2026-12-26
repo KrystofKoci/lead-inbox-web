@@ -5,10 +5,13 @@ import {
   addLead,
   addNote,
   deleteLead,
+  getLead,
+  saveScore,
   updateLead,
   updateLeadStatus,
 } from "../lib/leads";
 import type { Lead } from "../types";
+import { AI_MODEL, scoreLead } from "../lib/ai";
 
 type ActionState = { error: string | null; success: boolean } | null;
 
@@ -120,6 +123,42 @@ export async function addNoteAction(formData: FormData) {
   const { error } = await addNote(leadId, body);
 
   if (error) {
+    return;
+  }
+
+  revalidatePath(`/leads/${leadId}`);
+}
+
+export async function scoreLeadAction(formData: FormData) {
+  const leadId = Number(formData.get("leadId"));
+
+  if (!Number.isInteger(leadId)) {
+    return;
+  }
+
+  const { lead, error: leadError } = await getLead(leadId);
+
+  if (leadError || !lead) {
+    return;
+  }
+
+  const { result, error: scoreError } = await scoreLead({
+    name: lead.name,
+    status: lead.status,
+  });
+
+  if (scoreError || !result) {
+    return;
+  }
+
+  const { error: saveError } = await saveScore(
+    leadId,
+    result.score,
+    result.reason,
+    AI_MODEL,
+  );
+
+  if (saveError) {
     return;
   }
 

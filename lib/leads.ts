@@ -1,5 +1,6 @@
 import { createSupabaseServerClient } from "./supabase-server";
 import { Lead } from "../types";
+import { AI_MODEL, scoreLead } from "../lib/ai";
 
 const LEADS_TABLE = "leads";
 
@@ -223,4 +224,56 @@ export async function getStatusHistory(leadId: number) {
   }
 
   return { history: data, error: null };
+}
+
+export async function saveScore(
+  leadId: number,
+  score: number,
+  reason: string,
+  model: string,
+): Promise<{ error: string | null }> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.from("lead_scores").insert({
+    lead_id: leadId,
+    ai_score: score,
+    ai_reason: reason,
+    model,
+  });
+
+  if (error) {
+    console.error(
+      "Error saving score:",
+      error.message,
+      error.code,
+      error.details,
+      error.hint,
+    );
+    return { error: "Score could not be saved." };
+  }
+
+  return { error: null };
+}
+
+export async function getLatestScore(leadId: number) {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("lead_scores")
+    .select("id, ai_score, ai_reason, human_score, created_at")
+    .eq("lead_id", leadId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error(
+      "Error fetching score:",
+      error.message,
+      error.code,
+      error.details,
+      error.hint,
+    );
+    return { score: null, error: "Score could not be loaded." };
+  }
+
+  return { score: data, error: null };
 }
