@@ -7,24 +7,30 @@ import { updateStatusAction, deleteLeadAction } from "./actions";
 import EditLeadForm from "../components/editLeadForm";
 import Link from "next/link";
 
+// Order of the statuses in the list: new first, then contacted, then lost.
 const STATUS_ORDER: Record<Lead["status"], number> = {
   new: 0,
   contacted: 1,
   lost: 2,
 };
 
+// Client component with the lead list: search, status filter, sorting,
+// status change, editing and deleting. It receives the data from the server as a prop.
 export default function LeadList({ leads }: { leads: Lead[] }) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<Lead["status"] | "all">(
     "all",
   );
   const [editingId, setEditingId] = useState<number | null>(null);
+  // Closes the edit mode. useCallback returns a stable function, so it is not recreated on every render.
   const stopEditing = useCallback(() => setEditingId(null), []);
 
+  // A sorted copy of the array (the original leads stay unchanged), sorted by STATUS_ORDER.
   const sortedLeads = [...leads].sort(
     (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status],
   );
 
+  // Filters by the search text and the status. The logic lives in leadUtils.ts.
   const filteredLeads = filterLeads(
     sortedLeads,
     query,

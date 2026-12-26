@@ -6,17 +6,22 @@ import {
   addNote,
   deleteLead,
   getLead,
+  getAgreement,
   saveScore,
+  setHumanScore,
   updateLead,
   updateLeadStatus,
 } from "../lib/leads";
 import type { Lead } from "../types";
 import { AI_MODEL, scoreLead } from "../lib/ai";
 
+// State returned by form actions: an error message (or null) and a success flag.
 type ActionState = { error: string | null; success: boolean } | null;
 
+// Simple email format check: something@something.something, without spaces.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Adds a lead from the form: validates the name and email, saves the lead and refreshes the list.
 export async function addLeadAction(
   _prevState: ActionState,
   formData: FormData,
@@ -43,6 +48,7 @@ export async function addLeadAction(
   return { error: null, success: true };
 }
 
+// Updates a lead from the form: same validation as adding, plus a check of the id.
 export async function updateLeadAction(
   _prevState: ActionState,
   formData: FormData,
@@ -74,8 +80,10 @@ export async function updateLeadAction(
   return { error: null, success: true };
 }
 
+// Allowed status values. Protects against an invalid value from the form.
 const ALLOWED_STATUSES: Lead["status"][] = ["new", "contacted", "lost"];
 
+// Changes the status of a lead from the select in the list. Invalid input is silently ignored.
 export async function updateStatusAction(formData: FormData) {
   const id = Number(formData.get("id"));
   const status = String(formData.get("status"));
@@ -96,6 +104,7 @@ export async function updateStatusAction(formData: FormData) {
   revalidatePath("/");
 }
 
+// Deletes a lead by id from the form. The confirmation is handled in the browser (window.confirm).
 export async function deleteLeadAction(formData: FormData) {
   const id = Number(formData.get("id"));
 
@@ -112,6 +121,7 @@ export async function deleteLeadAction(formData: FormData) {
   revalidatePath("/");
 }
 
+// Adds a note to a lead and refreshes the detail page.
 export async function addNoteAction(formData: FormData) {
   const leadId = Number(formData.get("leadId"));
   const body = String(formData.get("body") ?? "").trim();
@@ -129,6 +139,7 @@ export async function addNoteAction(formData: FormData) {
   revalidatePath(`/leads/${leadId}`);
 }
 
+// Loads the lead, lets the model score it and saves the result. Then refreshes the detail page.
 export async function scoreLeadAction(formData: FormData) {
   const leadId = Number(formData.get("leadId"));
 
@@ -163,4 +174,30 @@ export async function scoreLeadAction(formData: FormData) {
   }
 
   revalidatePath(`/leads/${leadId}`);
+}
+
+// Saves the human rating (1 to 10) sent by the form on the detail page.
+export async function setHumanScoreAction(formData: FormData) {
+  const leadId = Number(formData.get("leadId"));
+  const humanScore = Number(formData.get("humanScore"));
+
+  // Reject anything that is not a whole number from 1 to 10.
+  if (
+    !Number.isInteger(leadId) ||
+    !Number.isInteger(humanScore) ||
+    humanScore < 1 ||
+    humanScore > 10
+  ) {
+    return;
+  }
+
+  const { error } = await setHumanScore(leadId, humanScore);
+
+  if (error) {
+    return;
+  }
+
+  // Refresh the detail page, and the list page where the agreement is shown.
+  revalidatePath(`/leads/${leadId}`);
+  revalidatePath("/");
 }

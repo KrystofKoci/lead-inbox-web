@@ -3,12 +3,15 @@
 import { useActionState, useEffect, useState } from "react";
 import { addLeadAction } from "../app/actions";
 
+// Form for adding a lead. The field values are controlled (useState),
+// so they stay filled in after an error and are cleared only after a successful add.
 export default function AddLeadForm() {
   const [state, formAction, pending] = useActionState(addLeadAction, null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
 
+  // Clears the form fields after a successful add.
   useEffect(() => {
     if (state?.success) {
       setName("");

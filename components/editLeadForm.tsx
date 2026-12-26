@@ -4,6 +4,8 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { updateLeadAction } from "../app/actions";
 import type { Lead } from "../types";
 
+// Form for editing a lead. It replaces the lead's row in the list.
+// After a successful save it calls onDone to close the form.
 export default function EditLeadForm({
   lead,
   onDone,
@@ -17,12 +19,14 @@ export default function EditLeadForm({
   const [phone, setPhone] = useState(lead.phone ?? "");
   const emailRef = useRef<HTMLInputElement>(null);
 
+  // Closes the form after success.
   useEffect(() => {
     if (state?.success) {
       onDone();
     }
   }, [state, onDone]);
 
+  // Shows the server error as a bubble on the email field (same look as the browser's native message).
   useEffect(() => {
     const input = emailRef.current;
     if (!input) return;

@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+// Runs before every page. It refreshes the session and redirects signed-out users to /login.
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -12,6 +13,7 @@ export async function middleware(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
+        // Supabase needs the refreshed cookies written to both the request and the response.
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value),
@@ -40,6 +42,7 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
+// The paths the middleware runs on. Static files and images are excluded.
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

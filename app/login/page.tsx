@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { signInAction } from "./actions";
 
+// Sign-in page. The form sends its data to signInAction
+// and shows the "Signing in..." state while submitting.
 export default function LoginPage() {
   const [state, formAction, pending] = useActionState(signInAction, null);
 
