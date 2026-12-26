@@ -15,6 +15,9 @@ Live demo: _add your Vercel URL here_
 - Delete a lead after confirmation
 - Change status directly from the list
 - Lead detail page with notes and an automatic status change history
+- AI lead scoring (1–10) with a short reason, saved per lead
+- Your own human score next to the AI score
+- Agreement between AI and human scores (share within ±1 point)
 
 ## Tech stack
 
@@ -91,12 +94,12 @@ app/
   leads/[id]/page.tsx    Lead detail with notes and status history
 components/              Forms (add lead, edit lead)
 lib/                     Supabase clients and data access functions
-proxy.ts                 Session refresh and route protection
+middleware.ts            Session refresh and route protection
 supabase/migrations/     Database schema, policies and trigger
 ```
 
 ## Roadmap
 
 - Scenario tests for the main user flows
-- AI features: lead scoring and first-message drafts that need human approval
+- First-message drafts that need human approval
 - Continuous integration with GitHub Actions
