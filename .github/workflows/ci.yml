@@ -1,0 +1,39 @@
+# Name shown in the GitHub Actions tab.
+name: CI
+
+# Run on every push to main and on every pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    # Dummy values. The build only needs these variables to exist,
+    # and no real API calls are made. Real keys never go into this file.
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: dummy-publishable-key
+      SUPABASE_SECRET_KEY: dummy-secret-key
+      ANTHROPIC_API_KEY: dummy-anthropic-key
+
+    steps:
+      # Download the repository code.
+      - uses: actions/checkout@v4
+
+      # Install Node 22, the version that matches @types/node 22.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Install exact versions from package-lock.json.
+      - run: npm ci
+
+      # Run the unit tests.
+      - run: npm test
+
+      # Check that the app builds, including TypeScript.
+      - run: npm run build
