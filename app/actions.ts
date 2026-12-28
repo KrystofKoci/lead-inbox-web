@@ -6,6 +6,8 @@ import {
   addNote,
   deleteLead,
   getLead,
+  getNotes,
+  getStatusHistory,
   saveScore,
   setHumanScore,
   updateLead,
@@ -138,27 +140,36 @@ export async function addNoteAction(formData: FormData) {
   revalidatePath(`/leads/${leadId}`);
 }
 
-// Loads the lead, lets the model score it and saves the result. Then refreshes the detail page.
-export async function scoreLeadAction(formData: FormData) {
+// Loads the lead with its notes and status history, lets the model score it and saves the result.
+// Returns an error message for the form when any step fails.
+export async function scoreLeadAction(
+  _prevState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
   const leadId = Number(formData.get("leadId"));
 
   if (!Number.isInteger(leadId)) {
-    return;
+    return { error: "Invalid lead.", success: false };
   }
 
   const { lead, error: leadError } = await getLead(leadId);
 
   if (leadError || !lead) {
-    return;
+    return { error: "Lead could not be loaded.", success: false };
   }
+
+  const { notes } = await getNotes(leadId);
+  const { history } = await getStatusHistory(leadId);
 
   const { result, error: scoreError } = await scoreLead({
     name: lead.name,
     status: lead.status,
+    notes,
+    history,
   });
 
   if (scoreError || !result) {
-    return;
+    return { error: scoreError ?? "Scoring failed.", success: false };
   }
 
   const { error: saveError } = await saveScore(
@@ -169,10 +180,11 @@ export async function scoreLeadAction(formData: FormData) {
   );
 
   if (saveError) {
-    return;
+    return { error: saveError, success: false };
   }
 
   revalidatePath(`/leads/${leadId}`);
+  return { error: null, success: true };
 }
 
 // Saves the human rating (1 to 10) sent by the form on the detail page.

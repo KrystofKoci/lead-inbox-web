@@ -6,11 +6,8 @@ import {
   getNotes,
   getStatusHistory,
 } from "../../../lib/leads";
-import {
-  addNoteAction,
-  scoreLeadAction,
-  setHumanScoreAction,
-} from "../../actions";
+import { addNoteAction, setHumanScoreAction } from "../../actions";
+import ScoreLeadForm from "../../../components/scoreLeadForm";
 
 // Lead detail: data, AI score, notes and status history.
 // The lead id comes from the URL, because the folder is named [id] (dynamic route).
@@ -63,10 +60,7 @@ export default async function LeadDetailPage({
       ) : (
         <p>Not scored yet.</p>
       )}
-      <form action={scoreLeadAction}>
-        <input type="hidden" name="leadId" value={lead.id} />
-        <button type="submit">Score lead</button>
-      </form>
+      <ScoreLeadForm leadId={lead.id} />
       {/* Your own rating of the AI score. Only shown when a score exists. */}
       {score && (
         <form
