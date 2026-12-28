@@ -30,7 +30,11 @@ jobs:
           cache: npm
 
       # Install exact versions from package-lock.json.
-      - run: npm ci
+      - run:
+          npm ci
+
+          # Check code style and common mistakes.
+      - run: npm run lint
 
       # Run the unit tests.
       - run: npm test

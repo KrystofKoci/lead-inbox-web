@@ -12,6 +12,7 @@ export function findLeadByEmail(
 ): Lead | undefined {
   return leads.find((lead) => lead.email === email);
 }
+
 // Counts how many leads have the given status.
 export function countByStatus(leads: Lead[], status: Lead["status"]): number {
   const matching = leads.filter((lead) => lead.status === status);
@@ -56,4 +57,3 @@ export function filterLeads(
     return matchesQuery && matchesStatus;
   });
 }
-

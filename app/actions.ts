@@ -6,7 +6,6 @@ import {
   addNote,
   deleteLead,
   getLead,
-  getAgreement,
   saveScore,
   setHumanScore,
   updateLead,
