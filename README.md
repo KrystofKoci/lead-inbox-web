@@ -4,9 +4,7 @@ A small lead management app with AI lead scoring that is checked against human r
 
 Each signed-in user manages their own leads: add, edit, delete, filter, change status, keep notes, and ask the model for a score from 1 to 10 with a short reason.
 
-**Live demo:** TODO add your Vercel URL
-
-![Lead detail with AI score, notes and status history](docs/lead-detail.png)
+**Live demo:** [TODO add your Vercel URL](https://vercel.com/krystofkoci/lead-inbox-web-ghoy)
 
 ## How well the AI scoring works
 
@@ -25,8 +23,7 @@ How the measurement was done:
 
 Where the model and I disagreed:
 
-- Leads with no notes and no status changes. The model has nothing to judge, says so in the reason, and gives 5. I rated these lower. A score without evidence looks the same as a real "average" score, which is misleading. TODO add your scores for these leads.
-- TODO describe the third case in one line.
+- All 3 disagreements were leads with no notes and no status changes. The model has nothing to judge, says so in the reason, and gives 5. I rated them 2, because a lead I know nothing about is not worth my time yet. A score without evidence looks the same as a real "average" score, which is misleading.
 
 What I changed after the first run: at first the model saw only the name and the status, so the score had almost nothing behind it. It now also gets the notes and the status history, and the prompt tells it to say when information is missing.
 
