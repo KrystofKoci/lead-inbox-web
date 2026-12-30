@@ -27,13 +27,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+          cache:
+            npm
 
-      # Install exact versions from package-lock.json.
-      - run:
-          npm ci
+            # Install exact versions from package-lock.json.
+      - run: npm ci
 
-          # Check code style and common mistakes.
+      # Check code style and common mistakes.
       - run: npm run lint
 
       # Run the unit tests.
